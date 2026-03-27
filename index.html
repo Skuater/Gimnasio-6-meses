@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Entrenamiento 6M</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #c8ff00;
+    --accent2: #ff6b35;
+    --accent3: #4ecdc4;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --text-faint: #444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 32px 40px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .tagline {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 12px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    cursor: pointer;
+    border-top: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+    border-bottom: none;
+  }
+
+  .tab:hover { color: var(--text-dim); }
+
+  .tab.active {
+    color: var(--accent);
+    border-top-color: var(--accent);
+    background: var(--surface);
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 40px;
+    max-width: 960px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 32px;
+    max-width: 600px;
+  }
+
+  /* PROMPT BOX */
+  .prompt-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .prompt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .prompt-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .copy-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 5px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+
+  .copy-btn:hover { opacity: 0.85; }
+  .copy-btn.copied { background: var(--accent3); }
+
+  .prompt-body {
+    padding: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #d0d0d0;
+    white-space: pre-wrap;
+    max-height: 600px;
+    overflow-y: auto;
+  }
+
+  .prompt-body::-webkit-scrollbar { width: 4px; }
+  .prompt-body::-webkit-scrollbar-track { background: var(--surface2); }
+  .prompt-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* HIGHLIGHT in prompt */
+  .hl-green { color: var(--accent); }
+  .hl-orange { color: var(--accent2); }
+  .hl-teal { color: var(--accent3); }
+
+  /* RUTINA */
+  .month-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .month-btn {
+    padding: 8px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .month-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .month-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .month-panel { display: none; }
+  .month-panel.active { display: block; }
+
+  .month-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .day-card:hover { border-color: var(--text-faint); }
+
+  .day-header {
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+
+  .day-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 3px 7px;
+    text-transform: uppercase;
+  }
+
+  .tag-push { background: rgba(200,255,0,0.1); color: var(--accent); }
+  .tag-pull { background: rgba(255,107,53,0.1); color: var(--accent2); }
+  .tag-legs { background: rgba(78,205,196,0.1); color: var(--accent3); }
+  .tag-full { background: rgba(150,100,255,0.1); color: #a78bfa; }
+
+  .day-body { padding: 14px 16px; }
+
+  .exercise-list { list-style: none; }
+
+  .exercise-item {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .exercise-item:last-child { border-bottom: none; }
+
+  .exercise-name {
+    color: var(--text);
+    font-weight: 500;
+    display: block;
+  }
+
+  .exercise-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .cardio-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(255,107,53,0.05);
+    border-left: 2px solid var(--accent2);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* NUTRI SECTION */
+  .nutri-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .nutri-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .nutri-macro {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    display: block;
+  }
+
+  .nutri-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nutri-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* PROGRESS CARD */
+  .progress-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .progress-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .progress-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .progress-item:last-child { border-bottom: none; }
+
+  .progress-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  /* SEGUIMIENTO */
+  .tracker-week {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .tracker-week-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+
+  .tracker-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    background: var(--border);
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .tracker-body {
+    padding: 20px;
+  }
+
+  .tracker-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .tracker-table th {
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tracker-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+
+  .tracker-table tr:last-child td { border-bottom: none; }
+
+  .input-field {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .measures-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .measure-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px;
+  }
+
+  .measure-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .feeling-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .feeling-btn {
+    padding: 6px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-faint);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .feeling-btn:hover { border-color: var(--text-dim); color: var(--text-dim); }
+  .feeling-btn.selected-great { background: rgba(200,255,0,0.1); border-color: var(--accent); color: var(--accent); }
+  .feeling-btn.selected-good { background: rgba(78,205,196,0.1); border-color: var(--accent3); color: var(--accent3); }
+  .feeling-btn.selected-ok { background: rgba(255,200,0,0.1); border-color: #ffc400; color: #ffc400; }
+  .feeling-btn.selected-bad { background: rgba(255,107,53,0.1); border-color: var(--accent2); color: var(--accent2); }
+
+  .monthly-eval {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .eval-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    color: var(--accent2);
+  }
+
+  .eval-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .eval-item {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .eval-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  /* TIPS BOX */
+  .tips-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent3);
+    padding: 20px 24px;
+    margin-top: 24px;
+  }
+
+  .tips-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .tips-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tips-list li {
+    font-size: 13px;
+    color: var(--text-dim);
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .tips-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent3);
+  }
+
+  /* PRINT BTN */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 10px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  .big-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    color: var(--text-dim);
+  }
+
+  .note-box {
+    background: rgba(200,255,0,0.03);
+    border: 1px solid rgba(200,255,0,0.15);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .note-box strong { color: var(--accent); }
+
+  textarea.input-field {
+    resize: vertical;
+    min-height: 60px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .content { padding: 20px; }
+    .header { padding: 20px 20px 0; }
+    .week-grid { grid-template-columns: 1fr 1fr; }
+    .month-header { grid-template-columns: 1fr 1fr; }
+    .measures-grid { grid-template-columns: 1fr 1fr; }
+    .nutri-grid { grid-template-columns: 1fr; }
+    .progress-grid { grid-template-columns: 1fr; }
+    .tips-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">SISTEMA 6M</div>
+    <div class="logo-sub">Pérdida de grasa · Ganancia muscular</div>
+  </div>
+  <div class="tagline">Prompt optimizado · Rutina completa · Seguimiento semanal</div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('prompt')">01 · Prompt</div>
+    <div class="tab" onclick="showTab('rutina')">02 · Rutina 6M</div>
+    <div class="tab" onclick="showTab('ajustes')">03 · Ajustes & Movilidad</div>
+    <div class="tab" onclick="showTab('tracker')">04 · Seguimiento</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: PROMPT ===== -->
+<div id="panel-prompt" class="panel active">
+  <div class="section-label">Componente 01</div>
+  <div class="section-title">PROMPT OPTIMIZADO</div>
+  <div class="section-desc">Copia este prompt y pégalo en una nueva conversación con Claude cuando quieras generar o ajustar tu rutina personalizada.</div>
+
+  <div class="prompt-container">
+    <div class="prompt-header">
+      <span class="prompt-title">Prompt · Listo para copiar</span>
+      <button class="copy-btn" onclick="copyPrompt()">Copiar</button>
+    </div>
+    <div class="prompt-body" id="promptText">Actúa como un entrenador personal certificado y nutricionista deportivo con experiencia en recomposición corporal (pérdida de grasa + ganancia muscular simultánea). Tu tarea es diseñar una rutina de gimnasio personalizada y detallada para un período de 6 meses.
+
+━━━ PERFIL DEL USUARIO (completa estos datos antes de enviar) ━━━
+
+• Edad: ___
+• Peso actual: ___ kg
+• Altura: ___ cm
+• Nivel de grasa corporal estimado (si lo sabes): ___%
+• Experiencia en gimnasio: [ ] Principiante  [ ] Intermedio  [ ] Avanzado
+• Tiempo fuera del gimnasio (si aplica): ___ meses/años
+• Días disponibles por semana: ___ días
+• Duración disponible por sesión: ___ minutos
+• Equipamiento disponible: [ ] Gimnasio completo  [ ] Casa con pesas  [ ] Solo peso corporal
+• Lesiones o limitaciones físicas: ___
+• Tipos de ejercicio que prefieres o evitas: ___
+• Objetivo principal: [ ] Más pérdida de grasa  [ ] Más músculo  [ ] 50/50
+
+━━━ PARÁMETROS TÉCNICOS A INCLUIR ━━━
+
+ENTRENAMIENTO:
+- Distribución de sesiones: % fuerza vs % cardio por mes
+- Volumen semanal: series totales por grupo muscular
+- Intensidad: rangos de RPE o % de RM por mes
+- Progresión de cargas: regla de incremento semanal
+- Tiempo de descanso entre series por tipo de ejercicio
+- Técnicas de intensificación a introducir progresivamente (supersets, drop sets, etc.)
+
+NUTRICIÓN:
+- Calorías diarias estimadas (déficit para pérdida de grasa, mantenimiento o surplus leve)
+- Distribución de macronutrientes: proteína (g/kg), carbohidratos, grasas
+- Timing nutricional: pre y post entreno
+- Ajustes según días de entrenamiento vs descanso
+- Suplementación básica recomendada (opcional)
+
+━━━ FORMATO DE SALIDA REQUERIDO ━━━
+
+Estructura la respuesta así:
+
+1. RESUMEN EJECUTIVO: objetivos, estrategia general, expectativas realistas
+
+2. ESTRUCTURA SEMANAL TIPO (semana representativa de cada mes):
+   - Día 1: Grupos musculares | Ejercicios | Series x Reps | Descanso
+   - Día 2: ...
+   - Días de cardio o descanso activo
+   - Notas de técnica para ejercicios clave
+
+3. PROGRESIÓN MES A MES (6 bloques):
+   - Mes 1: Objetivo, volumen, intensidad, ejercicios clave
+   - Mes 2: Cambios respecto al mes anterior
+   - ... hasta Mes 6
+
+4. NUTRICIÓN:
+   - Calorías y macros base
+   - Plan de comidas ejemplo (día entrenamiento vs descanso)
+   - Ajustes según progreso
+
+5. INDICADORES DE PROGRESO ESPERADOS:
+   - Cambios de peso y medidas por mes
+   - Incrementos de fuerza esperados
+   - Señales de que el plan está funcionando
+   - Señales de alerta para ajustar
+
+6. PROTOCOLO DE AJUSTE:
+   - Cómo modificar si el progreso se estanca
+   - Cuándo subir o bajar calorías
+   - Cómo escalar o reducir volumen de entrenamiento
+
+━━━ INSTRUCCIONES ADICIONALES ━━━
+
+- Sé específico con los ejercicios (nombre exacto, variación)
+- Incluye alternativas para cada ejercicio principal
+- Usa lenguaje claro, evita jerga innecesaria
+- Prioriza la seguridad y la adherencia a largo plazo
+- Si el usuario viene de una pausa larga, incluye fase de readaptación en el Mes 1
+- Termina con 3 reglas de oro personalizadas para este usuario específico</div>
+  </div>
+
+  <div class="note-box">
+    <strong>Cómo usar este prompt:</strong> Copia el texto, pégalo en una nueva conversación con Claude, completa los campos con tus datos reales (entre los guiones bajos) y envíalo. Claude generará una rutina 100% personalizada para ti. Si ya tienes la rutina de abajo pero necesitas ajustarla (lesión, cambio de disponibilidad, estancamiento), usa este mismo prompt con tus datos actualizados.
+  </div>
+
+  <div class="tips-box">
+    <div class="tips-title">Por qué este prompt funciona mejor</div>
+    <ul class="tips-list">
+      <li>Perfil completo evita respuestas genéricas</li>
+      <li>Parámetros técnicos garantizan progresión real</li>
+      <li>Formato de salida estructurado = fácil de seguir</li>
+      <li>Protocolo de ajuste incluido desde el inicio</li>
+      <li>Reutilizable: cambia datos, obtén nueva rutina</li>
+      <li>Nutrición integrada, no separada del entrenamiento</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== TAB 2: RUTINA ===== -->
+<div id="panel-rutina" class="panel">
+  <div class="section-label">Componente 02</div>
+  <div class="section-title">RUTINA 6 MESES</div>
+  <div class="section-desc">Diseñada para alguien retomando después de una pausa larga · 4 días/semana · Gimnasio completo</div>
+
+  <!-- PROTOCOLO MOVILIDAD FIJO -->
+  <div style="background:rgba(78,205,196,0.05);border:1px solid rgba(78,205,196,0.25);border-left:3px solid var(--accent3);padding:16px 20px;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent3)">⚡ Protocolo Obligatorio · Antes y Después de Cada Sesión</span>
+      <button onclick="toggleMovilidad(this)" style="background:transparent;border:1px solid rgba(78,205,196,0.3);color:var(--accent3);font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;cursor:pointer;letter-spacing:1px;">+ Ver</button>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--text-dim);">
+      <span>🔥 <strong style="color:var(--text)">Antes (10 min):</strong> 90/90 cadera · Cat-cow · Rotación manguito · Dead bug</span>
+      <span>🧊 <strong style="color:var(--text)">Después (5 min):</strong> Piriforme figura 4 · Pectoral menor en esquina</span>
+    </div>
+    <div id="movilidad-detalle" style="display:none;margin-top:14px;border-top:1px solid rgba(78,205,196,0.15);padding-top:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent3);text-transform:uppercase;margin-bottom:10px;">Calentamiento — 10 min</div>
+          <div style="font-size:13px;color:var(--text-dim);line-height:2;">
+            <div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--text)">90/90 stretch de cadera</strong><br><span style="font-size:12px;">60 segundos por lado. Abre el piriforme y el iliopsoas sin forzar.</span></div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--text)">Cat-cow lumbar</strong><br><span style="font-size:12px;">10 repeticiones lentas. Moviliza la columna antes de cargarla.</span></div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--text)">Rotación de manguito con banda</strong><br><span style="font-size:12px;">2×15 con banda ligera. Activa el infraespinoso antes de cualquier press.</span></div>
+            <div style="padding:5px 0;"><strong style="color:var(--text)">Dead bug</strong><br><span style="font-size:12px;">2×8 por lado. Activa el core profundo antes de los ejercicios de carga.</span></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-bottom:10px;">Vuelta a la calma — 5 min</div>
+          <div style="font-size:13px;color:var(--text-dim);line-height:2;">
+            <div style="padding:5px 0;border-bottom:1px solid var(--border);"><strong style="color:var(--text)">Estiramiento piriforme (figura 4)</strong><br><span style="font-size:12px;">90 segundos por lado. Directo para la contractura glútea.</span></div>
+            <div style="padding:5px 0;"><strong style="color:var(--text)">Pectoral menor en esquina</strong><br><span style="font-size:12px;">60 segundos. Compensa el trabajo de press y protege el hombro.</span></div>
+          </div>
+          <div style="margin-top:14px;padding:10px 12px;background:rgba(255,107,53,0.06);border-left:2px solid var(--accent2);font-size:12px;color:var(--text-dim);">
+            <strong style="color:var(--accent2)">Día de piernas:</strong> añadir 2 series de activación de glúteo medio con banda (clamshell o lateral band walk) antes del primer ejercicio.
+          </div>
+          <div style="margin-top:8px;padding:10px 12px;background:rgba(255,107,53,0.06);border-left:2px solid var(--accent2);font-size:12px;color:var(--text-dim);">
+            <strong style="color:var(--accent2)">Día de empuje:</strong> añadir 2-3 series de face pulls o remo inverso al final para equilibrar el balance posterior del hombro.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="month-nav">
+    <button class="month-btn active" onclick="showMonth(1)">MES 1</button>
+    <button class="month-btn" onclick="showMonth(2)">MES 2</button>
+    <button class="month-btn" onclick="showMonth(3)">MES 3</button>
+    <button class="month-btn" onclick="showMonth(4)">MES 4</button>
+    <button class="month-btn" onclick="showMonth(5)">MES 5</button>
+    <button class="month-btn" onclick="showMonth(6)">MES 6</button>
+  </div>
+
+  <!-- MES 1 -->
+  <div id="month-1" class="month-panel active">
+    <div class="note-box"><strong>Mes 1 — Readaptación:</strong> El objetivo NO es agotarte. Es enseñarle a tu cuerpo a moverse bien de nuevo. Pesos bajos, técnica perfecta, nunca llegar al fallo. Si algo duele (no molesta, duele), para y ajusta.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">TÉCNICA</div><div class="stat-sub">Readaptación + base</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">RPE 6-7</div><div class="stat-sub">2-3 reps en reserva</div></div>
+      <div class="stat-card"><div class="stat-label">Volumen/semana</div><div class="stat-value">10-12</div><div class="stat-sub">series por músculo</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-push">EMPUJE</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca plano</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado mancuernas</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press militar barra</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Elevaciones laterales</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps polea</span><span class="exercise-detail">3×12 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+15 min caminata inclinada post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-pull">TIRÓN</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Remo con barra</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Jalón al pecho</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo sentado polea</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Face pulls</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl bíceps barra</span><span class="exercise-detail">3×12 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+15 min caminata inclinada post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-legs">PIERNAS</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla barra</span><span class="exercise-detail">3×10 · 120s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Prensa de piernas</span><span class="exercise-detail">3×12 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Peso muerto rumano</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Extensiones cuádriceps</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Elevaciones de talones</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+20 min caminata inclinada post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">FULL BODY</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto convencional</span><span class="exercise-detail">3×8 · 120s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press banca agarre neutro</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Dominadas asistidas</span><span class="exercise-detail">3×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Zancadas con mancuernas</span><span class="exercise-detail">3×10/pierna · 75s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Plancha abdominal</span><span class="exercise-detail">3×30-45s · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+20 min cardio moderado a elección</div>
+        </div>
+      </div>
+    </div>
+    <div class="big-label">Nutrición · Mes 1</div>
+    <div class="nutri-grid">
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent)">DÉFICIT</span><span class="nutri-unit">estrategia</span><div class="nutri-label">−300 a −400 kcal/día vs mantenimiento</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent2)">2.0–2.2g</span><span class="nutri-unit">proteína/kg</span><div class="nutri-label">Prioridad máxima. Distribuir en 4 tomas</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent3)">~40%</span><span class="nutri-unit">carbohidratos</span><div class="nutri-label">Concentrar pre y post entreno</div></div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Progreso esperado · Mes 1</div>
+        <div class="progress-item"><span>Pérdida de grasa</span><span class="progress-val">0.5–1 kg</span></div>
+        <div class="progress-item"><span>Músculo ganado</span><span class="progress-val">0–0.5 kg</span></div>
+        <div class="progress-item"><span>Fuerza (efecto re-aprendizaje)</span><span class="progress-val">+15–25%</span></div>
+        <div class="progress-item"><span>Medida cintura</span><span class="progress-val">−1 a −2 cm</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Señales de alerta</div>
+        <div class="progress-item"><span>Dolor articular persistente</span><span class="progress-val" style="color:var(--accent2)">Reduce carga</span></div>
+        <div class="progress-item"><span>Sin energía crónica</span><span class="progress-val" style="color:var(--accent2)">Sube calorías</span></div>
+        <div class="progress-item"><span>Sueño muy alterado</span><span class="progress-val" style="color:var(--accent2)">Revisa volumen</span></div>
+        <div class="progress-item"><span>Peso sube >1 kg/semana</span><span class="progress-val" style="color:var(--accent2)">Revisa nutrición</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MES 2 -->
+  <div id="month-2" class="month-panel">
+    <div class="note-box"><strong>Mes 2 — Construcción de base:</strong> Ya tu cuerpo recuerda los patrones. Sube los pesos progresivamente: si completas todas las series y repeticiones con buena técnica, añade 2.5 kg en ejercicios grandes y 1.25 kg en ejercicios de aislamiento.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">PROGRES.</div><div class="stat-sub">Incremento de cargas</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">RPE 7-8</div><div class="stat-sub">1-2 reps en reserva</div></div>
+      <div class="stat-card"><div class="stat-label">Volumen/semana</div><div class="stat-value">12-14</div><div class="stat-sub">series por músculo</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-push">EMPUJE</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca plano</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado mancuernas</span><span class="exercise-detail">3×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press militar barra</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Elevaciones laterales</span><span class="exercise-detail">4×12 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps polea + overhead</span><span class="exercise-detail">3×12 c/u · 60s</span></li>
+          </ul>
+          <div class="cardio-note">+20 min caminata inclinada post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-pull">TIRÓN</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto convencional</span><span class="exercise-detail">4×6 · 120s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo con barra</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Dominadas (asistidas si es necesario)</span><span class="exercise-detail">3×8 · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Face pulls</span><span class="exercise-detail">4×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl martillo</span><span class="exercise-detail">3×12 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+20 min caminata inclinada post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-legs">PIERNAS</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla barra (profundidad completa)</span><span class="exercise-detail">4×8 · 120s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Peso muerto rumano</span><span class="exercise-detail">4×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Prensa 45°</span><span class="exercise-detail">3×12 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl femoral tumbado</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Hip thrust barra</span><span class="exercise-detail">3×12 · 90s descanso</span></li>
+          </ul>
+          <div class="cardio-note">+20 min cardio moderado post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">FULL BODY</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla frontal o goblet</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado con barra</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo en polea unilateral</span><span class="exercise-detail">3×12/lado · 75s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Zancadas búlgaras</span><span class="exercise-detail">3×10/pierna · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Core: plancha + hollow hold</span><span class="exercise-detail">3 rondas · 30s c/u</span></li>
+          </ul>
+          <div class="cardio-note">+25 min cardio (incluir 5 min intervalos)</div>
+        </div>
+      </div>
+    </div>
+    <div class="big-label">Nutrición · Mes 2</div>
+    <div class="nutri-grid">
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent)">DÉFICIT</span><span class="nutri-unit">estrategia</span><div class="nutri-label">−350 kcal/día. Día de recarga 1x/semana</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent2)">2.0–2.2g</span><span class="nutri-unit">proteína/kg</span><div class="nutri-label">Sin excepción. Si no llegas, prioriza esto</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent3)">Recarga</span><span class="nutri-unit">1x semana</span><div class="nutri-label">Día de piernas = más carbohidratos</div></div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Progreso esperado · Mes 2</div>
+        <div class="progress-item"><span>Pérdida de grasa acumulada</span><span class="progress-val">1.5–3 kg</span></div>
+        <div class="progress-item"><span>Fuerza en grandes ejercicios</span><span class="progress-val">+10–20%</span></div>
+        <div class="progress-item"><span>Resistencia cardiovascular</span><span class="progress-val">Notable mejora</span></div>
+        <div class="progress-item"><span>Ropa ajusta diferente</span><span class="progress-val">Visible</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Ajustes de mes 1 → mes 2</div>
+        <div class="progress-item"><span>Series añadidas</span><span class="progress-val">+2 por sesión</span></div>
+        <div class="progress-item"><span>Cardio post-entreno</span><span class="progress-val">+5 min</span></div>
+        <div class="progress-item"><span>Intensidad</span><span class="progress-val">RPE sube a 7-8</span></div>
+        <div class="progress-item"><span>Nuevos ejercicios</span><span class="progress-val">Hip thrust, búlgaras</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MES 3 -->
+  <div id="month-3" class="month-panel">
+    <div class="note-box"><strong>Mes 3 — Intensificación:</strong> Primer punto de evaluación real. Toma medidas y fotos. Introduce técnicas como supersets (ejercicios antagonistas) para aumentar eficiencia. El cardio evoluciona a HIIT 1-2 veces por semana.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">INTENS.</div><div class="stat-sub">Supersets + HIIT</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">RPE 8</div><div class="stat-sub">1 rep en reserva</div></div>
+      <div class="stat-card"><div class="stat-label">Volumen/semana</div><div class="stat-value">14-16</div><div class="stat-sub">series por músculo</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-push">EMPUJE+</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca plano (pesado)</span><span class="exercise-detail">4×6 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Superset: Press inclinado + Aperturas</span><span class="exercise-detail">3×10+12 · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press Arnold mancuernas</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Superset: Elev. laterales + frontales</span><span class="exercise-detail">3×12+10 · 60s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps: fondos en paralelas</span><span class="exercise-detail">3×8-12 · 75s</span></li>
+          </ul>
+          <div class="cardio-note">HIIT 15 min: 30s sprint / 90s caminata × 8 rondas</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-pull">TIRÓN+</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto convencional</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Superset: Dominadas + Remo máquina</span><span class="exercise-detail">3×6+10 · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo con mancuerna unilateral</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Superset: Face pulls + Pájaros</span><span class="exercise-detail">3×15+12 · 60s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl concentrado + martillo</span><span class="exercise-detail">3×10+10 · 60s</span></li>
+          </ul>
+          <div class="cardio-note">+20 min caminata inclinada (recuperación activa)</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-legs">PIERNAS+</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla (5×5 semana pesada)</span><span class="exercise-detail">5×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Peso muerto rumano</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Superset: Prensa + Curl femoral</span><span class="exercise-detail">3×12+12 · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Hip thrust (pesado)</span><span class="exercise-detail">4×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Zancadas búlgaras (finalizador)</span><span class="exercise-detail">2×12/pierna · 75s</span></li>
+          </ul>
+          <div class="cardio-note">HIIT 15 min post-entreno (bici o elíptica)</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">FULL+</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Circuito potencia: Clean + press</span><span class="exercise-detail">3×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo pendlay</span><span class="exercise-detail">3×6 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Sentadilla frontal</span><span class="exercise-detail">3×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Pull-over en polea</span><span class="exercise-detail">3×12 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Core complejo: 4 ejercicios</span><span class="exercise-detail">2 rondas · 45s c/u</span></li>
+          </ul>
+          <div class="cardio-note">30 min cardio moderado continuo</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Progreso esperado · Mes 3 (acumulado)</div>
+        <div class="progress-item"><span>Pérdida de grasa total</span><span class="progress-val">3–5 kg</span></div>
+        <div class="progress-item"><span>Ganancia muscular visible</span><span class="progress-val">Definición notable</span></div>
+        <div class="progress-item"><span>Cintura reducida</span><span class="progress-val">−3 a −5 cm</span></div>
+        <div class="progress-item"><span>Fuerza vs día 1</span><span class="progress-val">+30–40%</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Evaluación de mitad de programa</div>
+        <div class="progress-item"><span>Tomar fotos de progreso</span><span class="progress-val">Obligatorio</span></div>
+        <div class="progress-item"><span>Anotar nuevos máximos en 5 ejercicios clave</span><span class="progress-val">Registrar</span></div>
+        <div class="progress-item"><span>¿Cambio de ropa necesario?</span><span class="progress-val">Señal positiva</span></div>
+        <div class="progress-item"><span>Evaluar adherencia nutricional</span><span class="progress-val">Ajustar si &lt;80%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MES 4 -->
+  <div id="month-4" class="month-panel">
+    <div class="note-box"><strong>Mes 4 — Especialización:</strong> Identifica tus puntos débiles y dales más atención. Si un grupo muscular está rezagado, añade una serie extra. El cardio se convierte en herramienta secundaria; el músculo es tu nuevo metabolismo.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">HIPERT.</div><div class="stat-sub">Rango 8-12 reps</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">RPE 8-9</div><div class="stat-sub">Cerca del fallo</div></div>
+      <div class="stat-card"><div class="stat-label">Volumen/semana</div><div class="stat-value">16-18</div><div class="stat-sub">series por músculo</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-push">EMPUJE</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca plano (pesado)</span><span class="exercise-detail">5×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado mancuernas</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Aperturas en polea baja</span><span class="exercise-detail">4×12 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press militar sentado</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Elev. laterales con cable</span><span class="exercise-detail">4×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps: fondos + polea (DROP SET)</span><span class="exercise-detail">3×10 + drop · 75s</span></li>
+          </ul>
+          <div class="cardio-note">20 min caminata inclinada o bici suave</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-pull">TIRÓN</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto convencional</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Dominadas lastradas o asistidas</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo con mancuerna unilateral</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo en máquina (tempo 3-1-1)</span><span class="exercise-detail">4×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Face pulls + pájaros (superset)</span><span class="exercise-detail">3×15+12 · 60s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl bíceps (DROP SET final)</span><span class="exercise-detail">3×10 + drop · 60s</span></li>
+          </ul>
+          <div class="cardio-note">20 min cardio moderado</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-legs">PIERNAS</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla barra (pesada)</span><span class="exercise-detail">5×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Peso muerto rumano</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Prensa 45° (pie alto = glúteo)</span><span class="exercise-detail">4×12 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Hip thrust barra (pesado)</span><span class="exercise-detail">4×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl femoral + extensión (superset)</span><span class="exercise-detail">3×12+15 · 75s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Gemelos: DROP SET final</span><span class="exercise-detail">3×15 + drop · 60s</span></li>
+          </ul>
+          <div class="cardio-note">HIIT 15 min: 40s esfuerzo / 80s descanso × 8</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">FULL BODY</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla goblet con pausa</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press banca agarre estrecho</span><span class="exercise-detail">3×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo en T-bar o polea baja</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Zancadas búlgaras con mancuernas</span><span class="exercise-detail">3×10/pierna · 90s</span></li>
+            <li class="exercise-item"><span class="exercise-name">Core: ab rueda + plancha lateral</span><span class="exercise-detail">3 rondas · 45s c/u</span></li>
+            <li class="exercise-item"><span class="exercise-name">Movilidad de cadera y hombros</span><span class="exercise-detail">10 min al final</span></li>
+          </ul>
+          <div class="cardio-note">30 min cardio continuo a ritmo moderado</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Progreso esperado · Mes 4 (acumulado)</div>
+        <div class="progress-item"><span>Pérdida de grasa total</span><span class="progress-val">4–7 kg</span></div>
+        <div class="progress-item"><span>Masa muscular ganada</span><span class="progress-val">1–2 kg</span></div>
+        <div class="progress-item"><span>Fuerza vs inicio</span><span class="progress-val">+40–60%</span></div>
+        <div class="progress-item"><span>Cambio en espejo</span><span class="progress-val">Muy visible</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Nuevas técnicas mes 4</div>
+        <div class="progress-item"><span>Drop sets</span><span class="progress-val">1 por sesión</span></div>
+        <div class="progress-item"><span>Tempo controlado (3-1-1-0)</span><span class="progress-val">En aislamiento</span></div>
+        <div class="progress-item"><span>Rest-pause en último set</span><span class="progress-val">Opcional</span></div>
+        <div class="progress-item"><span>Stretching activo entre series</span><span class="progress-val">Nuevo hábito</span></div>
+      </div>
+    </div>
+    <div class="big-label">Nutrición · Mes 4</div>
+    <div class="nutri-grid">
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent)">CICLO</span><span class="nutri-unit">calórico</span><div class="nutri-label">Días entreno: +150 kcal. Descanso: −100 kcal</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent2)">2.2g</span><span class="nutri-unit">proteína/kg</span><div class="nutri-label">Máximo énfasis ahora. Clave para recomposición</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent3)">Creatina</span><span class="nutri-unit">suplemento</span><div class="nutri-label">5g/día (si no la tomabas). Evidencia sólida</div></div>
+    </div>
+  </div>
+
+  <!-- MES 5 -->
+  <div id="month-5" class="month-panel">
+    <div class="note-box"><strong>Mes 5 — Peak de fuerza:</strong> Ciclo de fuerza de 4 semanas. Los grandes movimientos bajan a 3-5 repeticiones con cargas máximas. El volumen total baja un 15% pero la intensidad sube al máximo. Al final del mes tendrás nuevos máximos personales.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">FUERZA</div><div class="stat-sub">3-5 reps pesado</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">RPE 9-10</div><div class="stat-sub">Máximo esfuerzo</div></div>
+      <div class="stat-card"><div class="stat-label">Volumen/semana</div><div class="stat-value">−15%</div><div class="stat-sub">Menos volumen, más peso</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-legs">FUERZA A</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla barra (MÁXIMO)</span><span class="exercise-detail">5×3 · 3 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado barra</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press militar de pie</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Elevaciones laterales (pump)</span><span class="exercise-detail">3×20 · 45s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps polea (pump)</span><span class="exercise-detail">3×20 · 45s descanso</span></li>
+          </ul>
+          <div class="cardio-note">Sin cardio intenso — recuperar para el miércoles</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-push">FUERZA B</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca plano (MÁXIMO)</span><span class="exercise-detail">5×3 · 3 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo con barra (pesado)</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Dominadas lastradas</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl bíceps barra (pump)</span><span class="exercise-detail">3×20 · 45s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Face pulls (salud hombros)</span><span class="exercise-detail">3×20 · 45s descanso</span></li>
+          </ul>
+          <div class="cardio-note">15 min caminata suave post-entreno</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-pull">FUERZA C</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto convencional (MÁXIMO)</span><span class="exercise-detail">5×3 · 3 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Sentadilla frontal o hack squat</span><span class="exercise-detail">3×6 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Hip thrust barra (pesado)</span><span class="exercise-detail">4×6 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl femoral tumbado</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Gemelos pesado</span><span class="exercise-detail">4×10 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">Sin HIIT — semana de fuerza, priorizar recuperación</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">RECUP.</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Cardio aeróbico suave</span><span class="exercise-detail">30–40 min · zona 2</span></li>
+            <li class="exercise-item"><span class="exercise-name">Core: plancha + hollow + ab rueda</span><span class="exercise-detail">4 rondas · 30s c/u</span></li>
+            <li class="exercise-item"><span class="exercise-name">Movilidad de cadera</span><span class="exercise-detail">10 min</span></li>
+            <li class="exercise-item"><span class="exercise-name">Movilidad de hombros y torácica</span><span class="exercise-detail">10 min</span></li>
+            <li class="exercise-item"><span class="exercise-name">Foam roller piernas y espalda</span><span class="exercise-detail">10 min</span></li>
+          </ul>
+          <div class="cardio-note">Este día define la calidad del entrenamiento de la semana siguiente</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Estructura semana tipo · Mes 5</div>
+        <div class="progress-item"><span>Lunes: Sentadilla pesada + accesorios push</span><span class="progress-val">5×3</span></div>
+        <div class="progress-item"><span>Miércoles: Press banca pesado + accesorios pull</span><span class="progress-val">5×3</span></div>
+        <div class="progress-item"><span>Viernes: Peso muerto pesado + piernas accesorias</span><span class="progress-val">5×3</span></div>
+        <div class="progress-item"><span>Sábado: Cardio + Core + Movilidad</span><span class="progress-val">45 min</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Progreso esperado · Mes 5 (acumulado)</div>
+        <div class="progress-item"><span>Pérdida de grasa total</span><span class="progress-val">5–8 kg</span></div>
+        <div class="progress-item"><span>Nuevos máximos personales</span><span class="progress-val">En 3 grandes</span></div>
+        <div class="progress-item"><span>Definición muscular</span><span class="progress-val">Muy marcada</span></div>
+        <div class="progress-item"><span>Nivel real de fitness</span><span class="progress-val">Intermedio-alto</span></div>
+      </div>
+    </div>
+    <div class="big-label">Nutrición · Mes 5</div>
+    <div class="nutri-grid">
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent)">MANTENIM.</span><span class="nutri-unit">calorías</span><div class="nutri-label">Semanas de fuerza: come en mantenimiento</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent2)">+CH</span><span class="nutri-unit">carbohidratos</span><div class="nutri-label">Pre-entreno: carbohidratos complejos abundantes</div></div>
+      <div class="nutri-card"><span class="nutri-macro" style="color:var(--accent3)">Sueño</span><span class="nutri-unit">prioridad #1</span><div class="nutri-label">8h mínimo. Es donde creces de verdad</div></div>
+    </div>
+  </div>
+
+  <!-- MES 6 -->
+  <div id="month-6" class="month-panel">
+    <div class="note-box"><strong>Mes 6 — Consolidación y autonomía:</strong> Combinas todo lo aprendido. La rutina ahora es tuya: sabes cómo funciona tu cuerpo, qué ejercicios te dan más resultado, cómo ajustar nutrición. Este mes es la transición a un programa que puedas mantener de por vida.</div>
+    <div class="month-header">
+      <div class="stat-card"><div class="stat-label">Enfoque</div><div class="stat-value">CONSOLID.</div><div class="stat-sub">Tu mejor forma</div></div>
+      <div class="stat-card"><div class="stat-label">Intensidad</div><div class="stat-value">VARIABLE</div><div class="stat-sub">Tú decides</div></div>
+      <div class="stat-card"><div class="stat-label">Logro acumulado</div><div class="stat-value">6 MESES</div><div class="stat-sub">Transformación real</div></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">LUNES</span><span class="day-tag tag-push">EMPUJE</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Press banca (tu mejor ejercicio)</span><span class="exercise-detail">4×6 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press inclinado mancuernas</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Aperturas en cable cruzado</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Press Arnold o elevaciones laterales</span><span class="exercise-detail">4×12 · 60s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Tríceps: tu variante favorita</span><span class="exercise-detail">4×12 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">20 min cardio a tu elección — ya sabes qué te funciona</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">MIÉR.</span><span class="day-tag tag-pull">TIRÓN</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Peso muerto o remo pesado</span><span class="exercise-detail">4×5 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Dominadas (sin asistencia si puedes)</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Remo en máquina o mancuerna</span><span class="exercise-detail">4×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Jalón agarre estrecho</span><span class="exercise-detail">3×12 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl bíceps: tu variante favorita</span><span class="exercise-detail">4×12 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">20 min cardio moderado</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">VIERNES</span><span class="day-tag tag-legs">PIERNAS</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Sentadilla barra (tu máximo actual)</span><span class="exercise-detail">4×6 · 2 min descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Peso muerto rumano</span><span class="exercise-detail">4×8 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Hip thrust barra</span><span class="exercise-detail">4×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Prensa o zancadas búlgaras</span><span class="exercise-detail">3×12 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Curl femoral + extensión</span><span class="exercise-detail">3×15 · 60s descanso</span></li>
+          </ul>
+          <div class="cardio-note">HIIT 15 min o 25 min cardio continuo (tú eliges)</div>
+        </div>
+      </div>
+      <div class="day-card">
+        <div class="day-header"><span class="day-name">SÁB.</span><span class="day-tag tag-full">FULL BODY</span></div>
+        <div class="day-body">
+          <ul class="exercise-list">
+            <li class="exercise-item"><span class="exercise-name">Ejercicio favorito de pierna</span><span class="exercise-detail">3×10 · 90s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Ejercicio favorito de pecho/hombro</span><span class="exercise-detail">3×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Ejercicio favorito de espalda</span><span class="exercise-detail">3×10 · 75s descanso</span></li>
+            <li class="exercise-item"><span class="exercise-name">Core completo (4 ejercicios)</span><span class="exercise-detail">3 rondas · 40s c/u</span></li>
+            <li class="exercise-item"><span class="exercise-name">Movilidad general + estiramientos</span><span class="exercise-detail">15 min finales</span></li>
+          </ul>
+          <div class="cardio-note">30 min a ritmo conversacional — disfrútalo</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-title">Resultados esperados a 6 meses</div>
+        <div class="progress-item"><span>Pérdida de grasa total</span><span class="progress-val">6–10 kg</span></div>
+        <div class="progress-item"><span>Masa muscular ganada</span><span class="progress-val">2–4 kg</span></div>
+        <div class="progress-item"><span>Cintura reducida</span><span class="progress-val">−6 a −10 cm</span></div>
+        <div class="progress-item"><span>Fuerza vs día 1</span><span class="progress-val">+50–80%</span></div>
+        <div class="progress-item"><span>Resistencia cardiovascular</span><span class="progress-val">Transformada</span></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-title">Siguiente etapa (después del mes 6)</div>
+        <div class="progress-item"><span>Opción A: Nuevo ciclo de 6 meses</span><span class="progress-val">Usa el prompt</span></div>
+        <div class="progress-item"><span>Opción B: Fase de volumen (más músculo)</span><span class="progress-val">Surplus +200 kcal</span></div>
+        <div class="progress-item"><span>Opción C: Fase de definición (más grasa)</span><span class="progress-val">Déficit −400 kcal</span></div>
+        <div class="progress-item"><span>Lo más importante</span><span class="progress-val">No parar</span></div>
+      </div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">Las 5 reglas de oro que te trajeron aquí</div>
+      <ul class="tips-list">
+        <li>La proteína alta nunca falla. 2g/kg mínimo</li>
+        <li>Progresión de cargas = progresión de resultados</li>
+        <li>Consistencia supera intensidad siempre</li>
+        <li>El descanso construye músculo, no el entreno</li>
+        <li>Lo que se mide, mejora. Registra todo</li>
+        <li>Un mal día no rompe 6 meses de trabajo</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: AJUSTES & MOVILIDAD ===== -->
+<div id="panel-ajustes" class="panel">
+  <div class="section-label">Componente 03 — Evaluación técnica</div>
+  <div class="section-title">AJUSTES & MOVILIDAD</div>
+  <div class="section-desc">Modificaciones priorizadas por seguridad e impacto. Implementar en este orden exacto.</div>
+
+  <!-- RESUMEN RÁPIDO -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;">
+    <div class="stat-card"><div class="stat-label">Prioridad máxima</div><div class="stat-value" style="color:var(--accent2);font-size:20px;">HOMBRO</div><div class="stat-sub">3 ejercicios a eliminar/sustituir</div></div>
+    <div class="stat-card"><div class="stat-label">Segunda prioridad</div><div class="stat-value" style="color:var(--accent2);font-size:20px;">LUMBAR</div><div class="stat-sub">2 ajustes técnicos críticos</div></div>
+    <div class="stat-card"><div class="stat-label">Protocolo diario</div><div class="stat-value" style="color:var(--accent3);font-size:20px;">15 MIN</div><div class="stat-sub">10 min antes + 5 min después</div></div>
+  </div>
+
+  <!-- CAMBIOS PRIORIZADOS -->
+  <div class="big-label">CAMBIOS PRIORIZADOS — Implementar en este orden</div>
+
+  <!-- Cambio 1 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent2);margin-bottom:16px;overflow:hidden;">
+    <div style="padding:14px 20px;background:var(--surface2);display:flex;align-items:center;gap:12px;">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent2);line-height:1;">01</span>
+      <div>
+        <div style="font-weight:600;color:var(--text);">Eliminar / Sustituir ejercicios — Hombro operado</div>
+        <div style="font-size:12px;color:var(--text-dim);">Implementar desde el primer entrenamiento. No es negociable.</div>
+      </div>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;background:rgba(255,107,53,0.15);color:var(--accent2);letter-spacing:1px;text-transform:uppercase;">Seguridad</span>
+    </div>
+    <div style="padding:16px 20px;">
+      <table class="tracker-table">
+        <thead><tr><th>Ejercicio original</th><th>Problema</th><th>Sustitución</th><th>Mes afectado</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--accent2);font-weight:500;">Press militar con barra</td>
+            <td style="font-size:12px;color:var(--text-dim);">Patrón fijo que no permite al húmero ajustarse. Compresión irregular sobre labrum.</td>
+            <td style="color:var(--accent);font-weight:500;">Press Arnold con mancuernas</td>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;">Mes 1, 2, 5</td>
+          </tr>
+          <tr>
+            <td style="color:var(--accent2);font-weight:500;">Fondos en paralelas</td>
+            <td style="font-size:12px;color:var(--text-dim);">Tracción inferior del húmero. Estresa labrum inferior y tendón del bíceps largo en excéntrica.</td>
+            <td style="color:var(--accent);font-weight:500;">Extensiones en polea con cuerda</td>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;">Mes 3, 4</td>
+          </tr>
+          <tr>
+            <td style="color:var(--accent2);font-weight:500;">Clean + press</td>
+            <td style="font-size:12px;color:var(--text-dim);">Movimiento explosivo con rotación externa forzada bajo velocidad. Alto riesgo de relesión.</td>
+            <td style="color:var(--accent);font-weight:500;">Eliminar. Sustituir por peso muerto sumo</td>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;">Mes 3 Sábado</td>
+          </tr>
+          <tr>
+            <td style="color:var(--accent2);font-weight:500;">Aperturas (cable/polea)</td>
+            <td style="font-size:12px;color:var(--text-dim);">Riesgo solo en rango extremo: el brazo no debe bajar por debajo de la línea del hombro.</td>
+            <td style="color:var(--accent);font-weight:500;">Mantener — limitar rango a paralelo al suelo</td>
+            <td style="font-family:'DM Mono',monospace;font-size:11px;">Mes 4, 6</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cambio 2 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent2);margin-bottom:16px;overflow:hidden;">
+    <div style="padding:14px 20px;background:var(--surface2);display:flex;align-items:center;gap:12px;">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent2);line-height:1;">02</span>
+      <div>
+        <div style="font-weight:600;color:var(--text);">Ajustes técnicos — Lumbar + Cadera + Glúteo</div>
+        <div style="font-size:12px;color:var(--text-dim);">Modificaciones de ejecución, no de ejercicios. Aplicar desde el día 1.</div>
+      </div>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;background:rgba(255,107,53,0.15);color:var(--accent2);letter-spacing:1px;text-transform:uppercase;">Seguridad</span>
+    </div>
+    <div style="padding:16px 20px;">
+      <table class="tracker-table">
+        <thead><tr><th>Ejercicio</th><th>Ajuste técnico</th><th>Razón</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:500;">Sentadilla con barra</td>
+            <td style="color:var(--accent3);font-size:13px;">Limitar profundidad a paralela. Usar caja de referencia si es necesario.</td>
+            <td style="font-size:12px;color:var(--text-dim);">Con movilidad de cadera limitada, llegar a fondo completo obliga "butt wink" (retroversión bajo carga = riesgo L4-L5).</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500;">Peso muerto convencional</td>
+            <td style="color:var(--accent3);font-size:13px;">Cambiar a sumo o trap bar, especialmente en fases pesadas (Mes 3, 4, 5).</td>
+            <td style="font-size:12px;color:var(--text-dim);">Con cadera rígida y glúteo contracturado, el convencional pesado compensa con flexión lumbar excesiva.</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500;">Hip thrust con barra</td>
+            <td style="color:var(--accent3);font-size:13px;">Hacer 2 series de puente glúteo unilateral con banda ANTES de empezar.</td>
+            <td style="font-size:12px;color:var(--text-dim);">Con contractura activa el glúteo no se activa correctamente. El trabajo lo hace el lumbar si no se pre-activa.</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500;">Zancadas búlgaras</td>
+            <td style="color:var(--accent3);font-size:13px;">Moverlas al inicio de sesión (2º ejercicio). Reducir rango las primeras semanas.</td>
+            <td style="font-size:12px;color:var(--text-dim);">Al final de sesión con fatiga, la extensión de cadera estira agresivamente el tejido inflamado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cambio 3: Protocolo movilidad completo -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent3);margin-bottom:16px;overflow:hidden;">
+    <div style="padding:14px 20px;background:var(--surface2);display:flex;align-items:center;gap:12px;">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent3);line-height:1;">03</span>
+      <div>
+        <div style="font-weight:600;color:var(--text);">Protocolo de movilidad diario — 15 minutos</div>
+        <div style="font-size:12px;color:var(--text-dim);">Más impacto en sostenibilidad que cualquier otro ajuste. No opcional.</div>
+      </div>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;background:rgba(78,205,196,0.15);color:var(--accent3);letter-spacing:1px;text-transform:uppercase;">Diario</span>
+    </div>
+    <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent3);text-transform:uppercase;margin-bottom:14px;">🔥 Antes de entrenar — 10 min</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">90/90 Stretch de cadera</div>
+            <div style="font-size:12px;color:var(--text-dim);">60 seg por lado. Siéntate en el suelo con ambas rodillas a 90°. Inclínate suavemente hacia la pierna delantera. Abre el piriforme y el iliopsoas sin forzar.</div>
+          </div>
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">Cat-cow lumbar</div>
+            <div style="font-size:12px;color:var(--text-dim);">10 repeticiones lentas en 4 puntos. Inhala al arquear (cow), exhala al redondear (cat). Moviliza la columna antes de cargarla.</div>
+          </div>
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">Rotación de manguito con banda</div>
+            <div style="font-size:12px;color:var(--text-dim);">2 × 15 reps. Codo pegado al cuerpo a 90°, banda ligera. Rotación externa e interna controlada. Activa el infraespinoso antes de cualquier press. <span style="color:var(--accent2);">Obligatorio el día de empuje.</span></div>
+          </div>
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">Dead bug</div>
+            <div style="font-size:12px;color:var(--text-dim);">2 × 8 por lado. Tumbado boca arriba, brazo y pierna opuestos bajan lentamente sin perder contacto lumbar con el suelo. Activa el transverso abdominal profundo.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent2);text-transform:uppercase;margin-bottom:14px;">🧊 Después de entrenar — 5 min</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">Piriforme figura 4</div>
+            <div style="font-size:12px;color:var(--text-dim);">90 seg por lado. Tumbado boca arriba, cruza el tobillo sobre la rodilla contraria y lleva las piernas hacia el pecho. Directo para la contractura glútea. El ejercicio más importante de los dos.</div>
+          </div>
+          <div style="padding:12px 14px;background:var(--surface2);border:1px solid var(--border);">
+            <div style="font-weight:600;font-size:14px;margin-bottom:3px;">Pectoral menor en esquina</div>
+            <div style="font-size:12px;color:var(--text-dim);">60 seg. De pie frente a una esquina, antebrazos en las paredes a 90°, inclínate suavemente hacia adelante. Compensa el trabajo de press y protege la cápsula anterior del hombro operado.</div>
+          </div>
+          <div style="margin-top:14px;padding:12px 14px;background:rgba(78,205,196,0.05);border:1px solid rgba(78,205,196,0.2);">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--accent3);text-transform:uppercase;margin-bottom:6px;">Extras por tipo de sesión</div>
+            <div style="font-size:12px;color:var(--text-dim);line-height:1.8;">
+              <div><strong style="color:var(--text);">Día piernas:</strong> 2 series clamshell o lateral band walk antes del primer ejercicio.</div>
+              <div><strong style="color:var(--text);">Día empuje:</strong> 2-3 series face pulls o remo inverso al final de la sesión.</div>
+              <div><strong style="color:var(--text);">Día con peso muerto:</strong> 5 min foam roller en glúteos y lumbares antes de calentar.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cambios 4-7 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);margin-bottom:16px;overflow:hidden;">
+    <div style="padding:14px 20px;background:var(--surface2);display:flex;align-items:center;gap:12px;">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);line-height:1;">04–07</span>
+      <div>
+        <div style="font-weight:600;color:var(--text);">Optimizaciones de rendimiento</div>
+        <div style="font-size:12px;color:var(--text-dim);">Una vez estabilizados los cambios de seguridad, aplicar estos ajustes.</div>
+      </div>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;background:rgba(200,255,0,0.1);color:var(--accent);letter-spacing:1px;text-transform:uppercase;">Rendimiento</span>
+    </div>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;">
+      <div style="padding:12px 16px;background:var(--surface2);border:1px solid var(--border);display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;min-width:28px;">04</span>
+        <div>
+          <div style="font-weight:600;margin-bottom:3px;">Activación glúteo medio (día piernas)</div>
+          <div style="font-size:13px;color:var(--text-dim);">2 series de clamshell o lateral band walk antes del primer ejercicio. El glúteo medio estabiliza la pelvis en sentadilla e impide compensaciones de cadera que generan el dolor lumbar.</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:var(--surface2);border:1px solid var(--border);display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;min-width:28px;">05</span>
+        <div>
+          <div style="font-weight:600;margin-bottom:3px;">Face pulls / remo inverso al final de empuje</div>
+          <div style="font-size:13px;color:var(--text-dim);">2-3 series de 15-20 reps al cierre de cada sesión de Lunes. Los músculos posteriores del hombro (infraespinoso, romboides) quedan rezagados frente al empuje, lo que aumenta la inestabilidad del hombro operado progresivamente.</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:var(--surface2);border:1px solid var(--border);display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;min-width:28px;">06</span>
+        <div>
+          <div style="font-weight:600;margin-bottom:3px;">Separar cardio de fuerza</div>
+          <div style="font-size:13px;color:var(--text-dim);">Si el horario lo permite, hacer cardio en bloques separados por 6+ horas o en días distintos. El cardio inmediato post-fuerza activa la vía AMPK que interfiere con mTOR (síntesis proteica). En 6 meses la diferencia en masa muscular ganada es significativa.</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:var(--surface2);border:1px solid var(--border);display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;min-width:28px;">07</span>
+        <div>
+          <div style="font-weight:600;margin-bottom:3px;">Escalonar la transición Mes 2 → Mes 3</div>
+          <div style="font-size:13px;color:var(--text-dim);">En la 1ª semana del mes 3: mantener volumen del mes 2 y solo añadir los supersets. En la 2ª semana: introducir el HIIT. El mes 3 acumula demasiadas variables nuevas a la vez (más series, supersets, HIIT, RPE 8). Escalonarlas reduce el riesgo de sobreentrenamiento y lesión.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Valoración final -->
+  <div class="tips-box" style="border-top-color:var(--accent);">
+    <div class="tips-title" style="color:var(--accent);">Valoración general de la rutina</div>
+    <div style="font-size:13px;color:var(--text-dim);line-height:1.8;">
+      La base es sólida. La estructura Push/Pull/Legs/Full es la correcta para el objetivo dual de hipertrofia y definición. La progresión de RPE y el ciclo de fuerza en el mes 5 están bien planteados técnicamente. Los problemas identificados son todos ajustables sin rediseñar el programa desde cero — son modificaciones de ejercicios específicos y de técnica de ejecución, no un error de diseño estructural.
+      <br><br>
+      Con los cambios de seguridad aplicados (especialmente la sustitución del press militar con barra y los fondos), la rutina es ejecutable a 6 meses sin riesgo de relesión del hombro. El protocolo de movilidad diario es el elemento que determinará si el dolor lumbar y la contractura glútea mejoran o empeoran durante el proceso.
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 4: SEGUIMIENTO ===== -->
+<div id="panel-tracker" class="panel">
+  <div class="section-label">Componente 03</div>
+  <div class="section-title">SISTEMA DE SEGUIMIENTO</div>
+  <div class="section-desc">Registra cada semana. Lo que no se mide no se puede mejorar.</div>
+
+  <div class="action-row">
+    <button class="btn-primary" onclick="window.print()">Imprimir plantilla</button>
+    <button class="btn-ghost" onclick="clearTracker()">Borrar registros</button>
+  </div>
+
+  <!-- EVALUACIÓN MENSUAL -->
+  <div class="monthly-eval">
+    <div class="eval-title">EVALUACIÓN MENSUAL — Mes <input class="input-field" id="eval-month" type="number" min="1" max="6" value="1" style="width:50px;display:inline;text-align:center;"></div>
+    <div class="eval-row">
+      <div class="eval-item">
+        <div class="eval-label">Peso al inicio del mes (kg)</div>
+        <input class="input-field" id="weight-start" type="number" step="0.1" placeholder="Ej: 82.5">
+      </div>
+      <div class="eval-item">
+        <div class="eval-label">Peso al final del mes (kg)</div>
+        <input class="input-field" id="weight-end" type="number" step="0.1" placeholder="Ej: 81.0">
+      </div>
+      <div class="eval-item">
+        <div class="eval-label">Diferencia</div>
+        <input class="input-field" id="weight-diff" readonly placeholder="Se calcula solo" style="color:var(--accent)">
+      </div>
+    </div>
+    <div class="eval-row">
+      <div class="eval-item">
+        <div class="eval-label">Adherencia al plan (%)</div>
+        <input class="input-field" id="adherence" type="number" min="0" max="100" placeholder="Ej: 85">
+      </div>
+      <div class="eval-item">
+        <div class="eval-label">Adherencia nutricional (%)</div>
+        <input class="input-field" id="nutri-adherence" type="number" min="0" max="100" placeholder="Ej: 75">
+      </div>
+      <div class="eval-item">
+        <div class="eval-label">Energía general (1-10)</div>
+        <input class="input-field" id="energy" type="number" min="1" max="10" placeholder="Ej: 7">
+      </div>
+    </div>
+    <div class="eval-row">
+      <div class="eval-item" style="flex:2">
+        <div class="eval-label">¿Qué funcionó este mes?</div>
+        <textarea class="input-field" id="what-worked" placeholder="Ej: El superset de espalda, más proteína, dormir 8h..."></textarea>
+      </div>
+      <div class="eval-item" style="flex:2">
+        <div class="eval-label">¿Qué ajustar el próximo mes?</div>
+        <textarea class="input-field" id="what-adjust" placeholder="Ej: Subir peso en sentadilla, menos saltarme el cardio..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIDAS -->
+  <div class="big-label">MEDIDAS CORPORALES</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+    <div>
+      <div class="measure-label" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;">Tomar cada 2-4 semanas · en ayunas · mismo momento del día</div>
+      <div class="measures-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="measure-box"><div class="measure-label">Cintura (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+        <div class="measure-box"><div class="measure-label">Cadera (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+        <div class="measure-box"><div class="measure-label">Pecho (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+        <div class="measure-box"><div class="measure-label">Muslo D (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+        <div class="measure-box"><div class="measure-label">Brazo D (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+        <div class="measure-box"><div class="measure-label">Pantorrilla (cm)</div><input class="input-field" type="number" step="0.5" placeholder="__.__"></div>
+      </div>
+    </div>
+    <div>
+      <div class="measure-label" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;">Máximos de fuerza — actualizar cada mes</div>
+      <div class="measures-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="measure-box"><div class="measure-label">Press banca (kg)</div><input class="input-field" type="number" step="2.5" placeholder="___"></div>
+        <div class="measure-box"><div class="measure-label">Sentadilla (kg)</div><input class="input-field" type="number" step="2.5" placeholder="___"></div>
+        <div class="measure-box"><div class="measure-label">Peso muerto (kg)</div><input class="input-field" type="number" step="2.5" placeholder="___"></div>
+        <div class="measure-box"><div class="measure-label">Press militar (kg)</div><input class="input-field" type="number" step="2.5" placeholder="___"></div>
+        <div class="measure-box"><div class="measure-label">Remo barra (kg)</div><input class="input-field" type="number" step="2.5" placeholder="___"></div>
+        <div class="measure-box"><div class="measure-label">Dominadas (reps)</div><input class="input-field" type="number" placeholder="___"></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SEMANAS -->
+  <div class="big-label">REGISTRO SEMANAL</div>
+
+  <!-- Semana 1 -->
+  <div class="tracker-week">
+    <div class="tracker-header" onclick="toggleWeek('w1')">
+      <span class="tracker-week-title">SEMANA 1</span>
+      <span class="tracker-badge">MES 1 — READAPTACIÓN</span>
+    </div>
+    <div class="tracker-body" id="w1" style="display:block;">
+      <table class="tracker-table">
+        <thead>
+          <tr>
+            <th>Día / Sesión</th>
+            <th>Ejercicio</th>
+            <th>Planeado</th>
+            <th>Real (series×reps×kg)</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Lunes<br><small style="color:var(--text-faint)">Empuje</small></td><td><input class="input-field" placeholder="Press banca..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×10</td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="RPE, sensación..."></td></tr>
+          <tr><td></td><td><input class="input-field" placeholder="Press inclinado..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×12</td><td><input class="input-field" placeholder="3×12×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td></td><td><input class="input-field" placeholder="Press militar..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×10</td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td>Miércoles<br><small style="color:var(--text-faint)">Tirón</small></td><td><input class="input-field" placeholder="Remo barra..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×10</td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td></td><td><input class="input-field" placeholder="Jalón al pecho..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×12</td><td><input class="input-field" placeholder="3×12×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td>Viernes<br><small style="color:var(--text-faint)">Piernas</small></td><td><input class="input-field" placeholder="Sentadilla..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×10</td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td></td><td><input class="input-field" placeholder="P. muerto rumano..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×10</td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+          <tr><td>Sábado<br><small style="color:var(--text-faint)">Full Body</small></td><td><input class="input-field" placeholder="Peso muerto..."></td><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-faint)">3×8</td><td><input class="input-field" placeholder="3×8×__kg"></td><td><input class="input-field" placeholder=""></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-bottom:12px;">
+        <div class="measure-label" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-faint);text-transform:uppercase;margin-bottom:8px;">¿Cómo te sentiste esta semana?</div>
+        <div class="feeling-row">
+          <button class="feeling-btn" onclick="selectFeeling(this, 'great')">💪 Excelente</button>
+          <button class="feeling-btn" onclick="selectFeeling(this, 'good')">✅ Bien</button>
+          <button class="feeling-btn" onclick="selectFeeling(this, 'ok')">😐 Regular</button>
+          <button class="feeling-btn" onclick="selectFeeling(this, 'bad')">😴 Agotado/Mal</button>
+        </div>
+      </div>
+      <div class="eval-row">
+        <div class="eval-item">
+          <div class="eval-label">Peso corporal al final de semana (kg)</div>
+          <input class="input-field" type="number" step="0.1" placeholder="Ej: 82.3">
+        </div>
+        <div class="eval-item">
+          <div class="eval-label">Horas de sueño promedio</div>
+          <input class="input-field" type="number" step="0.5" placeholder="Ej: 7.5">
+        </div>
+        <div class="eval-item">
+          <div class="eval-label">Sesiones completadas / planeadas</div>
+          <input class="input-field" placeholder="Ej: 3/4">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Semana 2 -->
+  <div class="tracker-week">
+    <div class="tracker-header" onclick="toggleWeek('w2')">
+      <span class="tracker-week-title">SEMANA 2</span>
+      <span class="tracker-badge">MES 1 — READAPTACIÓN</span>
+    </div>
+    <div class="tracker-body" id="w2" style="display:none;">
+      <div style="color:var(--text-dim);font-size:13px;padding:8px 0 16px;">Misma estructura que Semana 1. Objetivo: subir 2.5 kg en ejercicios grandes si completaste todos los sets.</div>
+      <table class="tracker-table">
+        <thead><tr><th>Día</th><th>Ejercicio principal</th><th>Planeado</th><th>Real (s×r×kg)</th><th>vs Semana 1</th></tr></thead>
+        <tbody>
+          <tr><td>Lunes</td><td><input class="input-field" placeholder="Press banca"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="+2.5kg / = / bajé"></td></tr>
+          <tr><td>Miércoles</td><td><input class="input-field" placeholder="Remo barra"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="+2.5kg / = / bajé"></td></tr>
+          <tr><td>Viernes</td><td><input class="input-field" placeholder="Sentadilla"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="3×10×__kg"></td><td><input class="input-field" placeholder="+2.5kg / = / bajé"></td></tr>
+          <tr><td>Sábado</td><td><input class="input-field" placeholder="Peso muerto"></td><td><input class="input-field" placeholder="3×8×__kg"></td><td><input class="input-field" placeholder="3×8×__kg"></td><td><input class="input-field" placeholder="+2.5kg / = / bajé"></td></tr>
+        </tbody>
+      </table>
+      <div class="eval-row" style="margin-top:12px;">
+        <div class="eval-item"><div class="eval-label">Peso corporal (kg)</div><input class="input-field" type="number" step="0.1" placeholder=""></div>
+        <div class="eval-item"><div class="eval-label">Sesiones completadas</div><input class="input-field" placeholder="Ej: 4/4"></div>
+        <div class="eval-item"><div class="eval-label">Sensación general</div>
+          <div class="feeling-row" style="margin:4px 0 0;">
+            <button class="feeling-btn" onclick="selectFeeling(this,'great')" style="padding:4px 10px;font-size:10px;">💪</button>
+            <button class="feeling-btn" onclick="selectFeeling(this,'good')" style="padding:4px 10px;font-size:10px;">✅</button>
+            <button class="feeling-btn" onclick="selectFeeling(this,'ok')" style="padding:4px 10px;font-size:10px;">😐</button>
+            <button class="feeling-btn" onclick="selectFeeling(this,'bad')" style="padding:4px 10px;font-size:10px;">😴</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Semanas 3-24 resumidas -->
+  <div id="remaining-weeks"></div>
+
+  <div class="tips-box">
+    <div class="tips-title">Patrones que buscar en tu registro</div>
+    <ul class="tips-list">
+      <li>Si 3 semanas seguidas sin subir peso → revisa sueño y calorías</li>
+      <li>Si peso sube > 0.5kg/semana → probablemente sobrando calorías</li>
+      <li>Si siempre te sientes agotado → volumen demasiado alto o poco descanso</li>
+      <li>Adherencia < 75% → simplifica la rutina, no la abandones</li>
+      <li>Fuerza sube pero peso no baja → composición mejorando (¡bueno!)</li>
+      <li>Si te saltas siempre el mismo día → cambia ese día de entreno</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+  function toggleMovilidad(btn) {
+    const detalle = document.getElementById('movilidad-detalle');
+    const visible = detalle.style.display === 'block';
+    detalle.style.display = visible ? 'none' : 'block';
+    btn.textContent = visible ? '+ Ver' : '− Ocultar';
+  }
+
+  // TAB NAVIGATION
+  function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // MONTH NAVIGATION
+  function showMonth(n) {
+    document.querySelectorAll('.month-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('month-' + n).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // COPY PROMPT
+  function copyPrompt() {
+    const text = document.getElementById('promptText').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copiado';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // TOGGLE WEEK
+  function toggleWeek(id) {
+    const body = document.getElementById(id);
+    body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  }
+
+  // FEELING SELECTOR
+  function selectFeeling(btn, feeling) {
+    const row = btn.closest('.feeling-row');
+    row.querySelectorAll('.feeling-btn').forEach(b => {
+      b.classList.remove('selected-great','selected-good','selected-ok','selected-bad');
+    });
+    btn.classList.add('selected-' + feeling);
+  }
+
+  // WEIGHT DIFF CALCULATOR
+  document.addEventListener('input', function(e) {
+    if (e.target.id === 'weight-start' || e.target.id === 'weight-end') {
+      const s = parseFloat(document.getElementById('weight-start').value);
+      const f = parseFloat(document.getElementById('weight-end').value);
+      const diff = document.getElementById('weight-diff');
+      if (!isNaN(s) && !isNaN(f)) {
+        const d = (f - s).toFixed(1);
+        diff.value = (d > 0 ? '+' : '') + d + ' kg';
+        diff.style.color = d <= 0 ? 'var(--accent)' : 'var(--accent2)';
+      }
+    }
+  });
+
+  // CLEAR TRACKER
+  function clearTracker() {
+    if (confirm('¿Borrar todos los datos del seguimiento?')) {
+      document.querySelectorAll('#panel-tracker input, #panel-tracker textarea').forEach(i => { i.value = ''; });
+      document.querySelectorAll('.feeling-btn').forEach(b => {
+        b.classList.remove('selected-great','selected-good','selected-ok','selected-bad');
+      });
+    }
+  }
+
+  // GENERATE REMAINING WEEKS
+  const months = ['READAPTACIÓN','READAPTACIÓN','BASE','BASE','INTENSIFICACIÓN','INTENSIFICACIÓN','ESPECIALIZACIÓN','ESPECIALIZACIÓN','FUERZA PEAK','FUERZA PEAK','CONSOLIDACIÓN','CONSOLIDACIÓN'];
+  const container = document.getElementById('remaining-weeks');
+  for (let w = 3; w <= 24; w++) {
+    const m = Math.ceil(w / 4);
+    const html = `
+    <div class="tracker-week">
+      <div class="tracker-header" onclick="toggleWeek('w${w}')">
+        <span class="tracker-week-title">SEMANA ${w}</span>
+        <span class="tracker-badge">MES ${m} — ${months[m-1]}</span>
+      </div>
+      <div class="tracker-body" id="w${w}" style="display:none;">
+        <table class="tracker-table">
+          <thead><tr><th>Día</th><th>Ejercicio</th><th>Planeado (s×r)</th><th>Real (s×r×kg)</th><th>Notas / RPE</th></tr></thead>
+          <tbody>
+            ${['Lunes','Miércoles','Viernes','Sábado'].map(d => `
+            <tr><td>${d}</td>
+              <td><input class="input-field" placeholder="Ejercicio principal..."></td>
+              <td><input class="input-field" placeholder="__×__"></td>
+              <td><input class="input-field" placeholder="__×__×__kg"></td>
+              <td><input class="input-field" placeholder="RPE / sensación..."></td>
+            </tr>
+            <tr><td></td>
+              <td><input class="input-field" placeholder=""></td>
+              <td><input class="input-field" placeholder=""></td>
+              <td><input class="input-field" placeholder=""></td>
+              <td><input class="input-field" placeholder=""></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="eval-row" style="margin-top:12px;">
+          <div class="eval-item"><div class="eval-label">Peso corporal (kg)</div><input class="input-field" type="number" step="0.1" placeholder=""></div>
+          <div class="eval-item"><div class="eval-label">Sesiones completadas / 4</div><input class="input-field" placeholder="Ej: 3/4"></div>
+          <div class="eval-item"><div class="eval-label">Sensación</div>
+            <div class="feeling-row" style="margin:4px 0 0;">
+              <button class="feeling-btn" onclick="selectFeeling(this,'great')" style="padding:4px 10px;font-size:10px;">💪</button>
+              <button class="feeling-btn" onclick="selectFeeling(this,'good')" style="padding:4px 10px;font-size:10px;">✅</button>
+              <button class="feeling-btn" onclick="selectFeeling(this,'ok')" style="padding:4px 10px;font-size:10px;">😐</button>
+              <button class="feeling-btn" onclick="selectFeeling(this,'bad')" style="padding:4px 10px;font-size:10px;">😴</button>
+            </div>
+          </div>
+        </div>
+        ${w % 4 === 0 ? `<div style="margin-top:12px;padding:12px 16px;background:rgba(200,255,0,0.04);border:1px solid rgba(200,255,0,0.15);font-size:13px;color:var(--accent);">⚡ Fin de Mes ${m} — Ve a la pestaña Seguimiento y completa la Evaluación Mensual</div>` : ''}
+      </div>
+    </div>`;
+    container.innerHTML += html;
+  }
+</script>
+</body>
+</html>
